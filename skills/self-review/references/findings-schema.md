@@ -40,7 +40,7 @@
 
 ```json
 {
-  "file": "skills/review-report/scripts/render_review.py",
+  "file": "skills/self-review/scripts/render_review.py",
   "line": 42,
   "category": "correctness",
   "verdict": "CONFIRMED",
