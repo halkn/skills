@@ -57,7 +57,7 @@ npx skills add halkn/skills@v0.1.0 --global --agent claude-code --skill '*' --ye
 3. マーケットプレイス `halkn-skills` からプラグイン `halkn` を入れる
 
 claude.ai のチャットにはローカルの git リポジトリもシェルも無いため、そこで役に立つのは `handoff`（issue・設計書の本文を書く）です。
-`git-flow`・`review-report`・`session-retrospective` は、作業ツリーとシェル（`git`・`gh`・スクリプトの実行）を前提にしています。
+`git-flow`・`self-review`・`session-retrospective` は、作業ツリーとシェル（`git`・`gh`・スクリプトの実行）を前提にしています。
 `dev-docs` は Claude Code で作業ツリーの文書を書く前提で作っています。
 
 更新は、マーケットプレイスの「Check for updates」で手動で取り込むか、「Sync automatically」を有効にして自動で取り込みます。
@@ -82,7 +82,7 @@ claude.ai のアカウントでサインインした Claude Code では、claude
 | [dev-docs](skills/dev-docs/SKILL.md) | 人が読むリポジトリの文書（Azure DevOps Wiki・GitHub の設計書・ADR・Runbook・README）を、種類ごとの型と見出しの方針で書き、開発の図を Mermaid で入れ、文の推敲を内部で [yomiyasu](https://github.com/nanaism/yomiyasu) に任せる。yomiyasu は同梱せず、入っていなければ推敲を飛ばす |
 | [git-flow](skills/git-flow/SKILL.md) | ブランチ作成→コミット→push→PR作成→マージのGit作業手順（GitHub は gh、Azure DevOps は az repos）。それ以外のリモートではユーザーに確認する |
 | [handoff](skills/handoff/SKILL.md) | 作業を別のセッション・別のリポジトリ・issue・設計書に引き継ぐ文を書く。行き先を選び、今すぐ続けるセッションには貼り付ける引き継ぎ文を、後で着手する作業には実装計画として使える issue・設計書を書く。GitHub 以外やチャットでの本文作成にも対応 |
-| [review-report](skills/review-report/SKILL.md) | `/code-review` の指摘を仕分け（今回直す・確認する・Issue に切る・対応しない）、issue の完了条件と照らしてマージ可否を出す。頼まれれば該当 diff と並べた1枚のHTMLレポートにする。レビュー自体は行わない |
+| [self-review](skills/self-review/SKILL.md) | 自分の変更のレビュー。PR を作る前に `/code-review`・`/security-review`・`/simplify` のどれをどの順で通すかを決めて流し、自分の PR に付いたコメントも合わせて指摘を仕分け（今回直す・確認する・Issue に切る・対応しない）、issue の完了条件と照らしてマージ可否を出し、直すものを直す。頼まれれば該当 diff と並べた1枚のHTMLレポートにする。コードの観点は持たず、他人の PR のレビューには使わない |
 | [session-retrospective](skills/session-retrospective/SKILL.md) | Claude Code のセッションを振り返り、同じ手戻りを次のセッションで起こさないための環境の改善（lint・hook・settings.json・CLAUDE.md・docs・skill・memory）を提案する。自動では起動しないので `/session-retrospective`（プラグインから入れた場合は `/halkn:session-retrospective`）で呼ぶ |
 
 ## 開発フロー

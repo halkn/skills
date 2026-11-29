@@ -194,7 +194,7 @@ table.reqs td.r-met { color: var(--ok); }
   var LABELS = { 'fix-now': '今回直す', 'ask': '確認する', 'issue': 'Issue に切る', 'wont-fix': '対応しない' };
   var SHORT = { 'fix-now': '直す', 'ask': '確認', 'issue': 'Issue', 'wont-fix': '対応しない' };
   var REQ_LABELS = { met: '満たす', missing: '実装に無い', unclear: '判断できない' };
-  var STORE = 'review-report:' + (data.report_id || 'default');
+  var STORE = 'self-review:' + (data.report_id || 'default');
 
   var el = function (tag, cls, text) {
     var n = document.createElement(tag);
