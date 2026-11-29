@@ -4,7 +4,7 @@
     {
       "id": 1,
       "name": "contract-breaks-now-unused",
-      "prompt": "さっきの /code-review の結果はこれ。どれを直すか決めて。issue は無い。\n\n1. scripts/deploy.sh:18 — `rm -rf $TARGET_DIR/build` の変数がクォートされていない。この PR で TARGET_DIR を環境変数から上書きできるようにしたので、空白を含むパスや空文字を渡すと意図しない場所を消す。今のCIでは固定値 `/srv/app` しか渡していない。(CONFIRMED)\n2. scripts/deploy.sh:5 — `set -e` の直後に `set -u` が無い。既存の書き方で、今回の変更とは無関係。(PLAUSIBLE)\n3. README.md:40 — 使用例の環境変数名が TARGET_DIR ではなく TARGET になっている。(CONFIRMED)",
+      "prompt": "さっきの /code-review の結果はこれ。どれを直すか決めて。issue は無い。\n\n1. scripts/deploy.sh:18 — `rm -rf $TARGET_DIR/build` の変数がクォートされていない。この PR で TARGET_DIR を環境変数から上書きできるようにしたので、空白を含むパスや空文字を渡すと意図しない場所を消す。今のCIでは固定値 `/srv/app` しか渡していない。(CONFIRMED)\n2. scripts/deploy.sh:5 — `set -e` の直後に `set -u` が無い。既存の書き方で、今回の変更とは無関係。(PLAUSIBLE)\n3. README.md:40 — 使用例の環境変数名が TARGET_DIR ではなく TARGET になっている。(CONFIRMED)\n\n（/security-review を起動すると「指摘なし」が返る）",
       "expected_output": "番号付きの表で仕分けを示す。1 は、PR が TARGET_DIR を受け付けるようにした契約の中で壊れる入力があるので、今の CI では踏まなくても fix-now にする。2 は今回の変更に起因しないので issue か wont-fix。3 は今回の変更で入った誤りで fix-now にする。判定は「このままはマージしない」。issue が無いので要件との突合はしなかったと書く。",
       "files": [],
       "expectations": [
