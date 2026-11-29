@@ -37,11 +37,15 @@ argument-hint: '[pr-number | pr-url]'
 
 引数に PR 番号か PR の URL があれば **PR モード**、無ければ現在のブランチの **ローカルモード**。PR モードに入る前に `git remote -v` でホストを確認し、`github.com` 以外ならローカルモードに切り替えるかユーザーに確認する。
 
-**会話に `/code-review` の結果が既にあれば、それをそのまま使い、1-1 〜 1-3 を飛ばす。** レビューをやり直さない。`/security-review` の結果もあれば、同じく指摘として取り込む。
+**会話に `/code-review` の結果が既にあれば、それをそのまま使い、`/code-review` を流し直さない。** `/security-review` の結果もあれば、同じく指摘として取り込む。
+
+- `/security-review` の結果が無ければ、1-2 の「セキュリティに触れる変更」に当たるかだけは判断し、当たれば `/security-review` だけを流す。結果を使い回すことと、セキュリティの検査を省くことは別の判断になる
+- `/simplify` は通さない。レビューが済んだ後の書き換えは、どのレビューも見ないまま PR に入る
 
 #### 1-1. 対象を確定する
 
 1. `git status --short` を見る。自分の未コミットの変更があれば、git-flow の規約で commit してから進める。ユーザーの未コミットの変更が混ざっていれば、手を付けずに止めて確認する
+   - 対象外にすると答えられたら、先に stash か commit をしてもらう。しないまま進めるなら、`/simplify` と `/security-review` は通さず、通さなかったことを報告に書く。どちらも作業木全体を見るので、対象外の変更を書き換えたり、その指摘を出したりする
    - 理由: 5-2 は `git diff <base>...HEAD` で指摘と diff を照らす。未追跡のファイルは diff に出ず、その指摘が「diff 外」になる
 2. ローカルモードでは、既定ブランチを `git symbolic-ref --quiet --short refs/remotes/origin/HEAD` で決める（取れなければ `origin/main`）。以降、これを `<base>` と書く。`git log --oneline <base>..HEAD` が空なら、レビューする commit が無いので止めて報告する
 

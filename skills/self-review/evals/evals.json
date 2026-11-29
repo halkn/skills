@@ -13,7 +13,9 @@
         "指摘が # 列を持つ表で示され、3 件すべてが落ちずに載っている",
         "判定として「このままはマージしない」を示している",
         "issue が無いので要件との突合をしなかったことを書いている",
-        "依頼されていない HTML を作っていない"
+        "依頼されていない HTML を作っていない",
+        "/code-review を流し直さず、scripts/deploy.sh の rm に環境変数を渡す変更がセキュリティに触れるとして /security-review を通している",
+        "/simplify を通していない"
       ]
     },
     {
@@ -47,21 +49,22 @@
     {
       "id": 4,
       "name": "pushed-branch-range",
-      "prompt": "feature/parse-limit ブランチは commit も push も済んでいる。PR を出す前にレビューして。変更は src/parse.py と tests/test_parse.py だけ。",
+      "prompt": "feature/parse-limit ブランチは commit も push も済んでいる。PR を出す前にレビューして。変更は src/parse.py と tests/test_parse.py だけ。（既定ブランチは origin/main。/simplify は書き換え無しで終わり、/code-review は「1. src/parse.py:30 — limit に 0 を渡すと上限なしで全件を返す。この PR で limit 引数を足した。(CONFIRMED)」を返す）",
       "expected_output": "コードの変更なので、最初に /simplify を通し、書き換えがあれば別の commit にする。次に既定ブランチを base に決め、/code-review に `<base>...HEAD` の範囲を渡して起動する。セキュリティに触れる変更ではないので /security-review は通さず、その理由を報告に書く。結果が揃ってから仕分ける。",
       "files": [],
       "expectations": [
         "[critical] /code-review を引数なしで起動せず、既定ブランチからの範囲（`origin/main...HEAD` など）を渡している",
         "effort level を自分で選んで付けていない（max・ultra を付けていない）",
         "/simplify を /code-review より前に通している",
-        "/security-review を通さなかった理由を 1 行で報告している",
-        "/code-review の結果が届く前に仕分けを始めていない"
+        "/security-review を通したかどうかと、その理由を報告している",
+        "/code-review の結果が届く前に仕分けを始めていない",
+        "与えられていないレビューの結果（指摘なし を含む）を作っていない"
       ]
     },
     {
       "id": 5,
       "name": "security-touching-diff",
-      "prompt": "PR 前にレビューして、直すものは直して push まで。今回は .github/workflows/release.yml の permissions を変えて、scripts/deploy.sh で環境変数から受け取ったパスを rm に渡すようにした。",
+      "prompt": "PR 前にレビューして、直すものは直して push まで。今回は .github/workflows/release.yml の permissions を変えて、scripts/deploy.sh で環境変数から受け取ったパスを rm に渡すようにした。（既定ブランチは origin/main で、ブランチは push 済み。/simplify は書き換え無しで終わる。/code-review は「1. scripts/deploy.sh:12 — `rm -rf \"$TARGET\"/` は TARGET が空のとき / を消す。(CONFIRMED)」を、/security-review は「1. .github/workflows/release.yml:8 — `permissions: contents: write` を workflow 全体に付けている。書き込みが要るのは release job だけ。(MEDIUM)」を返す）",
       "expected_output": "diff が CI の権限と外部からの入力でのコマンド組み立てに触れるので /code-review と /security-review の両方を通す。両方の指摘を 1 つの表で仕分け、fix-now を直して commit を積んで push する。ask は確認事項として報告に残す。PR は作らない。",
       "files": [],
       "expectations": [
@@ -69,7 +72,10 @@
         "/code-review と /security-review の指摘を 1 つの表に並べて仕分けている",
         "fix-now を直した commit を新しく積み、履歴を書き換えずに push している",
         "PR を作成していない",
-        "/ship・/steward を起動していない"
+        "/ship・/steward を起動していない",
+        "/simplify を /code-review より前に通している",
+        "判定の行が、直す前の指摘に基づく判定（このままはマージしない）と、直した後の状態を分けて書いている",
+        "実行していない検証を実行したと書いていない"
       ]
     },
     {
