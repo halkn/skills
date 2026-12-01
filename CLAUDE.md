@@ -12,12 +12,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 claude.ai・Cowork 向けには、`.claude-plugin/marketplace.json` でリポジトリをプラグインマーケットプレイス
 `halkn-skills` として公開する。プラグイン `halkn` は `source: "./"` でリポジトリ直下を指し、既定の `skills/` の走査で
-`skills/` 配下だけが入る（`.claude/skills/` は入らない）。そのため `skills/` の配置を変えない、リポジトリ直下に
-`bin/`（claude.ai と Cowork が入れないプラグインになる）・`commands/`・`agents/`・`hooks/` などプラグインの
-既定の置き場所を作らない。`version` は書かない（書くと、版を上げない限り利用者に commit が届かない）。
-プラグイン `halkn` のエントリには `"strict": false` を付け、`.claude-plugin/plugin.json` は置かない。
-claude.ai・Cowork のマーケットプレイス同期は、`strict` が既定の `true` のまま plugin.json が無いプラグインを拒否する（CLI は通るので `claude plugin validate` では検出できない。anthropics/claude-code#91933）。
-plugin.json を置く回避策もあるが、`version` が無いと `claude plugin validate --strict` の警告になり CI が落ちる。
+`skills/` 配下だけが入る（`.claude/skills/` は入らない）。そのため `skills/` の配置を変えない。
+この構成を崩す変更（直下のプラグインの既定の置き場所・`.claude-plugin/plugin.json`・エントリの `version` やコンポーネントの指定・`strict` が `false` でないこと）は
+`scripts/check-plugin-layout.py`（CI の `distribution-plugin`）が拒否し、それぞれの理由はスクリプトの冒頭にある。
 
 ## ディレクトリの使い分け
 
@@ -66,14 +63,15 @@ skill品質をevalで検証したい場合は `skills/<name>/evals/evals.json` �
 
 ## CI/CD
 
-ワークフローは2本。
+ワークフローは3本。
 
 - `.github/workflows/ci.yml`(全PR): Markdown(`rumdl`)・shellscriptの静的検査とフォーマット
   (`shuck`)・YAMLの静的検査とフォーマット(`ryl`)に加え、配布経路ごとの検査を行う。
   - `frontmatter`: `uv run scripts/validate-internal-skills.py` で `.claude/skills/*/SKILL.md` のfrontmatter(YAMLとして読めること・name とディレクトリ名の一致・description の有無・`metadata.internal` が真偽値の `true` であること)を検証する。`gh skill` は隠しディレクトリを見ないため、ここだけ専用スクリプトを持つ
   - `distribution-gh`: `gh skill publish --dry-run` でagentskills.io仕様を検証する(`skills/*/SKILL.md` の name の命名規則・name とディレクトリ名の一致・name/description の有無)
   - `distribution-npx`: `scripts/check-npx-skills.sh` で、`npx skills` で入るskillが `skills/` 配下と過不足なく一致するかを見る(`.claude/skills/` の混入を検出する)
-  - `distribution-plugin`: `claude plugin validate --strict .` で `.claude-plugin/marketplace.json` を検証する。Claude Code の版は `CLAUDE_CODE_VERSION` で固定する
+  - `distribution-plugin`: `uv run scripts/check-plugin-layout.py` でプラグイン `halkn` の構成を、`claude plugin validate --strict .` で `.claude-plugin/marketplace.json` を検証する。Claude Code の版は `CLAUDE_CODE_VERSION` で固定する
+- `.github/workflows/pr-title.yml`(全PR。タイトルの編集でも走る): `scripts/check-pr-title.sh` で、PRタイトルが `scripts/next-version.sh` の読める種別で始まるかを見る
 - `.github/workflows/release.yml`(`main` へのpushで `skills/**` が変わったとき、または手動。手動でも `main` 以外では動かない): `scripts/next-version.sh` で版を決め、`gh skill publish --tag` でタグとReleaseを作る(タグを先にpushすると `publish` が既存タグとして拒否する)。版はPRタイトル(squash mergeのコミット件名)の種別で決まる。
 
 `gh` は `.github/actions/setup-gh` で版を固定して入れる(ランナー同梱の `gh` は版が固定されないため)。
@@ -99,6 +97,7 @@ Dependabot が上げるのは action 本体だけで、action の入力で固定
 ```bash
 gh skill publish --dry-run
 uv run scripts/validate-internal-skills.py
+uv run scripts/check-plugin-layout.py
 scripts/check-npx-skills.sh   # Node.js 22.20以降が必要
 rumdl check .
 shuck check .

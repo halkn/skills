@@ -22,14 +22,15 @@ Skill を作る・育てる・配布するときの手順そのものです。�
 
 | 段階 | 仕組み | 定義 |
 |------|--------|------|
-| PR | `.claude/skills/` の frontmatter 検証、Markdown・shell・YAML の静的検査、`gh skill publish --dry-run`(`skills/` の frontmatter の検証を兼ねる)、`npx skills` で入るskillが `skills/` と一致するかの検査、`claude plugin validate --strict .` でのマーケットプレイスの検証 | `.github/workflows/ci.yml` |
+| PR | `.claude/skills/` の frontmatter 検証、Markdown・shell・YAML の静的検査、`gh skill publish --dry-run`(`skills/` の frontmatter の検証を兼ねる)、`npx skills` で入るskillが `skills/` と一致するかの検査、プラグインの構成の検査と `claude plugin validate --strict .` でのマーケットプレイスの検証 | `.github/workflows/ci.yml` |
+| PR のタイトル | 版を決める種別で始まるかの検査 | `.github/workflows/pr-title.yml` |
 | main へのマージ | `skills/**` が変わったときだけ、`scripts/next-version.sh` で版を決め、`gh skill publish --tag` でタグと Release を作る | `.github/workflows/release.yml` |
 | 各端末 | `gh skill update --all` または `npx skills update --global --yes` を実行したときだけ反映される | README |
 
 - `gh skill` は版を指定しないと「最新のリリース → `main` の HEAD」、`npx skills` は `main` の HEAD を入れる。`skills/` の変更ごとにリリースするので、両者の内容は一致する。
 - `skills/` 以外（README・CI・`.claude/` など）だけの変更ではリリースしない。配布物が変わらないため。
 - `npx skills` は `skills/` に加えて `.claude/skills/` なども探索する。リポジトリ専用skillには frontmatter に `metadata.internal: true` を付けて配布対象から外す。付け忘れは `scripts/validate-internal-skills.py`(フック・CI の `frontmatter` ジョブ)と CI の `distribution-npx` ジョブで検出する。
-- プラグイン `halkn` はリポジトリ直下を指し、既定の `skills/` の走査で入る skill が決まる。リポジトリ直下に `bin/`・`commands/`・`agents/`・`hooks/` などプラグインの既定の置き場所を作ると、プラグインの中身が変わる（`bin/` があると claude.ai と Cowork が入れない）。`version` を書かないので、claude.ai には `main` の commit がそのまま届く。
+- プラグイン `halkn` はリポジトリ直下を指し、既定の `skills/` の走査で入る skill が決まる。リポジトリ直下に `bin/`・`commands/`・`agents/`・`hooks/` などプラグインの既定の置き場所を作ると、プラグインの中身が変わる（`bin/` があると claude.ai と Cowork が入れない）。CI の `distribution-plugin` で `scripts/check-plugin-layout.py` が検出する。`version` を書かないので、claude.ai には `main` の commit がそのまま届く。
 
 ### 版の決め方
 
@@ -106,8 +107,8 @@ gh skill preview halkn/skills "skills/<name>@skill/<name>"
 
 ### 3. PR作成・CI・マージ
 
-`main` へ向けて PR を作成し、`PULL_REQUEST_TEMPLATE.md` のチェックリストを記入する。
-PR タイトルは版の決定に使うので、`feat:`/`add:`/`fix:` などの種別を付ける（「版の決め方」参照）。
+`main` へ向けて PR を作成し、`.github/PULL_REQUEST_TEMPLATE.md` のチェックリストを記入する。チェックリストには CI で確かめられない項目だけを置く。
+PR タイトルは版の決定に使うので、`feat:`/`add:`/`fix:` などの種別を付ける（「版の決め方」参照。使える種別は `scripts/check-pr-title.sh` が持ち、CI が検査する）。
 CI（`.github/workflows/ci.yml`）の内容は CLAUDE.md の「CI/CD」節にある。
 
 レビュアーは `SKILL.md` の差分を直接読む。これがそのままセキュリティ的な内容確認になる。
@@ -169,15 +170,3 @@ Issue が来たら、次の順で進める。
 5. PR を出し、本文に `Closes #<Issue>` を書く。タイトルの種別は「版の決め方」に従う（見送りだけで記録を進めるなら `chore:`。`skills/` が変わらないのでリリースされない）。
 
 参考にする上流は、見送るだけでも最後に目を通したコミットを進める。進めないと、次の週も同じ差で Issue が更新される。
-
-## PRチェックリスト
-
-- [ ] frontmatterの`name`がディレクトリ名と一致している
-- [ ] `description`に具体的なトリガーフレーズが含まれる
-- [ ] ローカルで動作確認済み(symlink・`scripts/check-npx-skills.sh`・`gh skill preview` のいずれか)
-- [ ] `scripts/` のスクリプトをインタプリタ経由(`bash`/`python3`)で呼んでいる
-- [ ] `SKILL.md`が行数目安(約500行)以内、または詳細を`references/`に退避済み
-- [ ] 秘密情報や難読化されたスクリプトが含まれていない(previewしても安全)
-- [ ] PRタイトルに種別(`feat:`/`add:`/`fix:` など)が付いている
-
-詳細は `.github/PULL_REQUEST_TEMPLATE.md` と連動している。
