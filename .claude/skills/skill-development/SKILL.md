@@ -107,9 +107,12 @@ gh skill preview halkn/skills "skills/<name>@skill/<name>"
 
 ### 3. PR作成・CI・マージ
 
-`main` へ向けて PR を作成し、`.github/PULL_REQUEST_TEMPLATE.md` のチェックリストを記入する。チェックリストには CI で確かめられない項目だけを置く。
+`main` へ向けて PR を作成し、`.github/PULL_REQUEST_TEMPLATE.md` のチェックリストを記入する。
 PR タイトルは版の決定に使うので、`feat:`/`add:`/`fix:` などの種別を付ける（「版の決め方」参照。使える種別は `scripts/check-pr-title.sh` が持ち、CI が検査する）。
 CI（`.github/workflows/ci.yml`）の内容は CLAUDE.md の「CI/CD」節にある。
+
+PR のチェックリストは `.github/PULL_REQUEST_TEMPLATE.md` だけに置く。GitHub が PR 本文に差し込む場所で、ここに写すと片方だけ直されて食い違うため。PR を作る前にテンプレートを読み、各項目を満たす。
+CI で確かめられる項目（name とディレクトリ名の一致・PR タイトルの種別）はチェックリストに置かない。
 
 レビュアーは `SKILL.md` の差分を直接読む。これがそのままセキュリティ的な内容確認になる。
 確認できたら `main` に squash merge する。`skills/` が変わっていれば Release ワークフローが

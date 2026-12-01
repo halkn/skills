@@ -71,7 +71,7 @@ skill品質をevalで検証したい場合は `skills/<name>/evals/evals.json` �
   - `distribution-gh`: `gh skill publish --dry-run` でagentskills.io仕様を検証する(`skills/*/SKILL.md` の name の命名規則・name とディレクトリ名の一致・name/description の有無)
   - `distribution-npx`: `scripts/check-npx-skills.sh` で、`npx skills` で入るskillが `skills/` 配下と過不足なく一致するかを見る(`.claude/skills/` の混入を検出する)
   - `distribution-plugin`: `uv run scripts/check-plugin-layout.py` でプラグイン `halkn` の構成を、`claude plugin validate --strict .` で `.claude-plugin/marketplace.json` を検証する。Claude Code の版は `CLAUDE_CODE_VERSION` で固定する
-- `.github/workflows/pr-title.yml`(全PR。タイトルの編集でも走る): `scripts/check-pr-title.sh` で、PRタイトルが `scripts/next-version.sh` の読める種別で始まるかを見る
+- `.github/workflows/pr-title.yml`(全PR。タイトルの編集でも走る): `scripts/check-pr-title.sh` で、PRタイトルがスクリプトの一覧にある種別で始まるか(GitHub の Revert ボタンが付ける `Revert "..."` も通す)を見る。`next-version.sh` は種別の無い件名も patch として通すため
 - `.github/workflows/release.yml`(`main` へのpushで `skills/**` が変わったとき、または手動。手動でも `main` 以外では動かない): `scripts/next-version.sh` で版を決め、`gh skill publish --tag` でタグとReleaseを作る(タグを先にpushすると `publish` が既存タグとして拒否する)。版はPRタイトル(squash mergeのコミット件名)の種別で決まる。
 
 `gh` は `.github/actions/setup-gh` で版を固定して入れる(ランナー同梱の `gh` は版が固定されないため)。

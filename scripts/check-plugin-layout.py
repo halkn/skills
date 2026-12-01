@@ -26,8 +26,9 @@ from pathlib import Path
 
 PLUGIN_NAME = "halkn"
 
-# https://code.claude.com/docs/en/plugins-reference の Standard layout から skills/ と
-# マニフェストを除いたもの。
+# https://code.claude.com/docs/en/plugins-reference の Standard layout と Fields の既定から skills/ と
+# マニフェストを除いたもの。package.json は、lockfile と並ぶとインストール時に依存の install が走る
+# (https://code.claude.com/docs/en/plugins/loading.md)。
 DEFAULT_COMPONENT_PATHS = [
     "commands",
     "agents",
@@ -39,6 +40,8 @@ DEFAULT_COMPONENT_PATHS = [
     "themes",
     "monitors",
     "bin",
+    "evals",
+    "package.json",
 ]
 
 # マーケットプレイスのエントリで既定の走査に足す・置き換える・合わせるフィールド。
@@ -72,7 +75,11 @@ def check(root: Path) -> list[str]:
     except (OSError, json.JSONDecodeError) as e:
         return [*errors, f"{marketplace.relative_to(root)}: 読めない: {e}"]
 
-    entries = [p for p in data.get("plugins", []) if p.get("name") == PLUGIN_NAME]
+    plugins = data.get("plugins") if isinstance(data, dict) else None
+    if not isinstance(plugins, list) or not all(isinstance(p, dict) for p in plugins):
+        return [*errors, "marketplace.json: plugins がオブジェクトの配列ではない"]
+
+    entries = [p for p in plugins if p.get("name") == PLUGIN_NAME]
     if len(entries) != 1:
         return [*errors, f"marketplace.json: プラグイン {PLUGIN_NAME} のエントリがちょうど1つではない({len(entries)}件)"]
     entry = entries[0]
