@@ -1,0 +1,25 @@
+name: PR title
+
+# squash merge の件名になる PR タイトルが、リリースの版を決める種別で始まるかを見る。
+# ci.yml と分けるのは、タイトルの編集(edited)で他の検査まで走らせないため。
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      # タイトルは PR の作成者が書く値なので、run: に式で埋め込まず環境変数で渡す。
+      - name: Check PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: scripts/check-pr-title.sh
