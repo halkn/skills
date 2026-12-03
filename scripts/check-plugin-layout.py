@@ -55,6 +55,7 @@ COMPONENT_FIELDS = [
     "outputStyles",
     "workflows",
     "themes",
+    "monitors",
     "experimental",
 ]
 
