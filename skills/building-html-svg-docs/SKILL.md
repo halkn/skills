@@ -1,7 +1,7 @@
 ---
 name: building-html-svg-docs
 license: MIT
-description: 日本語のHTMLページにSVG図を埋め込んだ説明資料を、何を図にするか・どの形にするかの判断から、表示の確認、元資料との照合、公開まで通して作る。構成図・責任分担図・ロードマップ・グラフなどのHTML資料を作る・直すときに使う。
+description: 日本語の HTML ページに SVG の図を埋め込んだ説明資料（構成図・責任分担図・ロードマップ・グラフなど）を作る・直すときに使う。何を図にするかと図の形を決め、ライト・ダークでの表示を検査し、元資料と照合してから公開するか HTML ファイルで渡す。「この設計を図入りの HTML 資料にして」「上司や事業部に見せる説明ページを作って」「ロードマップを HTML にまとめて」「この HTML 資料の図を直して」と言われたときに使う。リポジトリに置く Markdown の設計書・ADR・Runbook・README（Mermaid の図を含む）、チャットや PR の返信に添える図、スライドや PowerPoint には使わない。
 ---
 
 # HTML＋SVG資料の作成と検証
@@ -13,12 +13,12 @@ description: 日本語のHTMLページにSVG図を埋め込んだ説明資料を
 ## 手順
 
 ```text
-- [ ] 1. 内容を確定する（`references/figure-choice.md` を読み、図・表・文章のどれにするかと図の形を決める。伝えたいことを図1枚につき1つの主張文で書き出す。主張文は「〜は〜である」と言い切る文にし、図の直後の要点の行（figcaption）に使う。見出しと図のタイトルには入れず、論点を示す名詞句にする。図ごとに元資料（どのファイル・どの決定・どのデータか）も書き出す）
+- [ ] 1. 内容を確定する（`references/figure-choice.md` を読み、図・表・文章のどれにするかと図の形を決める。図1枚につき主張文を1つ、「〜は〜である」と言い切る文で書き出す。図ごとに元資料（どのファイル・どの決定・どのデータか）も書き出す）
 - [ ] 2. HTMLを書く（下の骨組みに従う）
-- [ ] 3. check.js で表示を確認する
+- [ ] 3. `scripts/check.js` で表示を確認する
 - [ ] 4. 問題を直し、手順3に戻る。問題が0件になり、スクリーンショットでも崩れがなければ次へ
 - [ ] 5. 図の中身を元資料と照合する（下の「元資料との照合」に従う）。図を直したら手順3に戻る。食い違いが0件になれば次へ
-- [ ] 6. 公開する
+- [ ] 6. 公開する、または HTML ファイルとして渡す
 ```
 
 確認は正確さを優先する。問題が0件になるまで繰り返してよい。
@@ -28,7 +28,7 @@ description: 日本語のHTMLページにSVG図を埋め込んだ説明資料を
 読み手が最初の1回で理解できるように、内容の並べ方を決める。出所は、Mayer のマルチメディア学習の原則（coherence・segmenting・pretraining・signaling・spatial contiguity）と、Garner & Alley の assertion-evidence 方式（主張文を図の要点にする点だけを取り入れる。見出しは名詞句にする。`figure-choice.md` の「基本の進め方」）。表と図の使い分けは HashiCorp デザインシステムの指針による。本文と図の役割分担は、この skill の整理である。
 
 - 冒頭に結論と全体の構成（何をどの順で示すか）を置く。
-- 節ごとに主張を1つにし、図は1節に1枚を基本にする。節の見出しは論点を示す名詞句にし、主張文は見出しの直後の要点の行に書く。
+- 節ごとに主張を1つにし、図は1節に1枚を基本にする。見出し・図のタイトル・主張文の書き方は `figure-choice.md` の「基本の進め方」と「どの図にも守ること」に従う。
 - 図には主張の根拠になる要素だけを入れる。装飾、使わない凡例の項目、意味のない線は入れない。
 - ラベルは対象の隣に直接書く。凡例との往復を読み手に強いない。
 - 強調は1図につき1か所にする。色に加えて、太さやラベルでも示す。
@@ -131,7 +131,7 @@ a:visited { color: var(--visited); }
 </figure>
 ```
 
-- 図のタイトルは `figure` の先頭に名詞句で置く。手順1で書き出した主張文は、figcaption と aria-label の両方に同じ文で入れる。
+- 図のタイトルは `figure` の先頭に置く。手順1で書き出した主張文は、figcaption と aria-label の両方に同じ文で入れる。
 - SVGの中に `<style>`・`<script>`・`<foreignObject>` を入れない。
 - SVGの文字は `fill: currentColor` を基本にする。ライトとダークの両方で読めるようにするためである。
 - 役割は色とラベルの両方で示す。色だけに頼ると、印刷や色覚の違いで区別できなくなる。
@@ -152,11 +152,13 @@ a:visited { color: var(--visited); }
 
 ### その他
 
-- [決定] 以外を含むページでは、冒頭に「案（推奨・未承認）・作成日」の表示を置く。
+- プロジェクト指示が決定済みの項目に [決定] を付ける決まりを持つときは、[決定] 以外を含むページの冒頭に「案（推奨・未承認）・作成日」の表示を置く。決まりが無ければ、この表示も [決定] も使わない。
 
 ## 表示の確認
 
-次の内容を作業ディレクトリに `check.js` として保存し、`node check.js page.html` で実行する。Playwright は導入済みの環境を前提とする。
+この skill の `scripts/check.js` を作業ディレクトリにコピーし、`node check.js page.html` で実行する。コピーしてから実行するのは、Playwright を作業ディレクトリ側から解決させ、スクリーンショットを作業ディレクトリに書かせるためである。問題が無ければ終了コード0、問題があれば1で終わる。
+
+Playwright が見つからないと、check.js は終了コード2で止まる。そのときは手順3〜4を飛ばして先に進め、表示を確認していないことと、確認には Node.js と Playwright（`npm i -D playwright` と `npx playwright install chromium`）が要ることをユーザーに伝える。
 
 確認する内容は次のとおり。
 
@@ -169,173 +171,7 @@ a:visited { color: var(--visited); }
 - 文字のコントラスト（4.5:1以上）と、線・枠線のコントラスト（3:1以上）。ライトとダークで検査する
 - SVG内の文字が、表示上14px以上か。PCと幅390の両方で検査する
 
-```js
-const { chromium } = require('playwright');
-const path = require('path');
-
-// 幅1000はPC、390はスマートフォンを想定。
-// theme は Claude の画面がルート要素に付ける data-theme（null は付けない場合）。
-const cases = [
-  { name: '1000-light', w: 1000, scheme: 'light', theme: null },
-  { name: '390-light', w: 390, scheme: 'light', theme: null },
-  { name: '1000-dark', w: 1000, scheme: 'dark', theme: null },
-  { name: '1000-osdark-themelight', w: 1000, scheme: 'dark', theme: 'light' },
-  { name: '1000-oslight-themedark', w: 1000, scheme: 'light', theme: 'dark' },
-];
-
-// 配色の比較に使う値。body と SVG 内の図形・文字の計算済みの色を集める。
-function colorSignature() {
-  const cs = (el) => getComputedStyle(el);
-  const out = [cs(document.body).color, cs(document.body).backgroundColor, cs(document.documentElement).colorScheme];
-  document.querySelectorAll('svg text, svg rect, svg path, svg line, svg polygon').forEach((el) => {
-    const s = cs(el);
-    out.push(`${s.fill}|${s.stroke}`);
-  });
-  return out.join(';');
-}
-
-function structureIssues() {
-  const out = [];
-  const bg = getComputedStyle(document.body).backgroundColor;
-  if (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') out.push('body の背景色が透明');
-  document.querySelectorAll('svg').forEach((svg, si) => {
-    const n = `図${si + 1}`;
-    const fig = svg.closest('figure');
-    const cap = fig && fig.querySelector('figcaption');
-    const capText = cap ? cap.textContent.trim() : '';
-    const label = (svg.getAttribute('aria-label') || '').trim();
-    if (!fig) out.push(`${n}: figure で包まれていない`);
-    else if (!capText) out.push(`${n}: figcaption がない、または空`);
-    if (svg.getAttribute('role') !== 'img') out.push(`${n}: role="img" がない`);
-    if (!label) out.push(`${n}: aria-label がない、または空`);
-    else if (capText && label !== capText) out.push(`${n}: aria-label と figcaption の文が一致しない`);
-    if (svg.querySelector('style, script, foreignObject')) out.push(`${n}: SVG の中に style・script・foreignObject がある`);
-  });
-  return out;
-}
-
-function layoutIssues() {
-  const out = [];
-  document.querySelectorAll('svg').forEach((svg, si) => {
-    const vb = svg.viewBox.baseVal;
-    const ts = [...svg.querySelectorAll('text')].map((t) => ({ t: t.textContent.trim(), b: t.getBBox() }));
-    ts.forEach(({ t, b }) => {
-      if (vb && vb.width && (b.x < vb.x || b.y < vb.y || b.x + b.width > vb.x + vb.width || b.y + b.height > vb.y + vb.height)) out.push(`図${si + 1}: はみ出し「${t}」`);
-    });
-    for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
-      const a = ts[i].b, c = ts[j].b;
-      if (a.x < c.x + c.width && c.x < a.x + a.width && a.y < c.y + c.height && c.y < a.y + a.height) out.push(`図${si + 1}: 重なり「${ts[i].t}」「${ts[j].t}」`);
-    }
-  });
-  return out;
-}
-
-// 表示上の文字サイズ。viewBox が縮小されて表示されるときの倍率を掛ける。
-function textSizeIssues() {
-  const out = [];
-  document.querySelectorAll('svg').forEach((svg, si) => {
-    const vb = svg.viewBox.baseVal;
-    const scale = vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1;
-    svg.querySelectorAll('text').forEach((t) => {
-      const px = parseFloat(getComputedStyle(t).fontSize) * scale;
-      if (px < 14) out.push(`図${si + 1}: 文字が小さい（表示上 ${px.toFixed(1)}px、14px 未満）「${t.textContent.trim()}」`);
-    });
-  });
-  return out;
-}
-
-// 文字は背景と 4.5:1 以上、線・枠線は背景と 3:1 以上。
-// 背景は、その要素を内側に含み DOM で先に現れる図形の塗りを重ねて求め、無ければ body の背景色とする。
-// 塗りだけの図形（棒グラフの棒など）は検査しない。
-function contrastIssues() {
-  const out = [];
-  const parse = (s) => {
-    const m = /^rgba?\((.+)\)$/.exec((s || '').trim());
-    if (!m) return null;
-    const v = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
-    return v.length >= 3 && v.every((x) => !Number.isNaN(x)) ? { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 } : null;
-  };
-  const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
-  const lum = (c) => {
-    const t = [c.r, c.g, c.b].map((x) => { const v = x / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-    return 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2];
-  };
-  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
-  const page = parse(getComputedStyle(document.body).backgroundColor);
-  const pageBg = page && page.a === 1 ? page : { r: 255, g: 255, b: 255, a: 1 };
-  document.querySelectorAll('svg').forEach((svg, si) => {
-    const n = `図${si + 1}`;
-    const vb = svg.viewBox.baseVal;
-    const shapes = [...svg.querySelectorAll('rect, circle, ellipse, polygon, path')];
-    const inside = (a, b) => a.x <= b.x + 0.5 && a.y <= b.y + 0.5 && a.x + a.width >= b.x + b.width - 0.5 && a.y + a.height >= b.y + b.height - 0.5;
-    const bgOf = (el) => {
-      const box = el.getBBox();
-      let bg = pageBg;
-      for (const s of shapes) {
-        if (s === el || !(s.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
-        const f = parse(getComputedStyle(s).fill);
-        if (f && f.a > 0 && inside(s.getBBox(), box)) bg = over(f, bg);
-      }
-      return bg;
-    };
-    svg.querySelectorAll('text').forEach((t) => {
-      const fg = parse(getComputedStyle(t).fill);
-      if (!fg) { out.push(`${n}: 文字の色を解析できない「${t.textContent.trim()}」`); return; }
-      const bg = bgOf(t);
-      const r = ratio(over(fg, bg), bg);
-      if (r < 4.5) out.push(`${n}: 文字のコントラスト ${r.toFixed(2)}:1（4.5:1 未満）「${t.textContent.trim()}」`);
-    });
-    svg.querySelectorAll('line, polyline, path, rect, circle, ellipse, polygon').forEach((el) => {
-      const cs = getComputedStyle(el);
-      const stroke = parseFloat(cs.strokeWidth) > 0 ? parse(cs.stroke) : null;
-      if (!stroke || stroke.a === 0) return;
-      const b = el.getBBox();
-      if (vb && b.width >= vb.width - 1 && b.height >= vb.height - 1) return;
-      const bg = bgOf(el);
-      const r = ratio(over(stroke, bg), bg);
-      if (r < 3) out.push(`${n}: 線・枠線のコントラスト ${r.toFixed(2)}:1（3:1 未満）<${el.tagName}>`);
-    });
-  });
-  return out;
-}
-
-(async () => {
-  const file = process.argv[2];
-  const b = await chromium.launch();
-  const sig = {};
-  const issues = [];
-  for (const c of cases) {
-    const p = await b.newPage({ viewport: { width: c.w, height: 900 }, colorScheme: c.scheme });
-    await p.goto('file://' + path.resolve(file));
-    if (c.theme) await p.evaluate((t) => document.documentElement.setAttribute('data-theme', t), c.theme);
-    await p.waitForTimeout(800);
-    await p.screenshot({ path: `shot-${c.name}-page.png`, fullPage: true });
-    const figs = await p.$$('figure');
-    for (let i = 0; i < figs.length; i++) await figs[i].screenshot({ path: `shot-${c.name}-fig${i + 1}.png` });
-    sig[c.name] = await p.evaluate(colorSignature);
-    if (c.name === '1000-light' || c.name === '1000-dark') {
-      issues.push(...(await p.evaluate(contrastIssues)).map((m) => `[${c.name}] ${m}`));
-    }
-    if (c.name === '1000-light' || c.name === '390-light') {
-      issues.push(...(await p.evaluate(textSizeIssues)).map((m) => `[${c.name}] ${m}`));
-    }
-    if (c.name === '1000-light') {
-      issues.push(...(await p.evaluate(layoutIssues)), ...(await p.evaluate(structureIssues)));
-    }
-    if (c.name === '1000-dark') {
-      const scheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
-      if (!scheme.includes('dark')) issues.push('ダーク表示で color-scheme が dark になっていない');
-    }
-    await p.close();
-  }
-  await b.close();
-  // data-theme の指定が OS の設定より優先されているかを、配色の一致で確かめる
-  if (sig['1000-dark'] === sig['1000-light']) issues.push('ダーク用の配色が定義されていない（ライトと同じ色）');
-  if (sig['1000-osdark-themelight'] !== sig['1000-light']) issues.push('data-theme="light" のとき、OS がダークだとライトの配色にならない');
-  if (sig['1000-oslight-themedark'] !== sig['1000-dark']) issues.push('data-theme="dark" のとき、OS がライトだとダークの配色にならない');
-  console.log(issues.length ? issues.join('\n') : '問題: 0件');
-})();
-```
+check.js の結果を見たら、次を行う。
 
 - 出力された問題を直してから、スクリーンショットを Read で開いて目視する。文字と枠の重なり、矢印の向き、凡例の抜けを確かめる。OSとdata-themeが食い違う2通りでは、図が背景に対して読めるかを確かめる。
 - 和文が□で表示されたら、`fc-list :lang=ja` で和文フォントの有無を確かめる。Webフォントは作業環境から読めないことがある。その場合、スクリーンショットは代替フォントで描かれており、公開後の字幅とずれうる。
@@ -352,7 +188,7 @@ function contrastIssues() {
 - 名称：システム・コンポーネント・チーム・工程などの名前と表記が元資料と一致するか。
 - 関係と向き：矢印や線が結ぶ要素の組と矢印の向きが、元資料の関係（データの流れ、依存、責任の所在）と一致するか。元資料にある関係が図から抜けていないか。
 - 凡例：凡例の各項目が図の中の色・線種と対応しているか。凡例に無い色・線種が図に無いか。
-- [決定] 表示：[決定] を付けた項目が元資料で実際に決定済みか。未決の項目に [決定] が付いていないか。冒頭の「案（推奨・未承認）」表示の要否が、決定の状態と合っているか。
+- [決定] 表示（[決定] を使うときだけ）：[決定] を付けた項目が元資料で実際に決定済みか。未決の項目に [決定] が付いていないか。冒頭の「案（推奨・未承認）」表示の要否が、決定の状態と合っているか。
 
 ### 食い違いの扱い
 
@@ -362,6 +198,10 @@ function contrastIssues() {
 
 ## 公開
 
+Artifact を公開するツール（publish_files）があるときは、それで公開する。
+
 - 新規は publish_files で `index.html` として公開する。
 - 更新は、同じ slug と最新の base_version を指定して再公開する。新しい artifact を作り直さない。
 - 公開後の返答では、ページの要点を1〜2文で書く。リンクは繰り返さない。
+
+公開するツールが無いとき（Claude Code など）は、HTML を1ファイルとしてユーザーが指定した場所か作業ディレクトリに保存し、絶対パスを伝える。`data-theme` は Claude の画面だけが付けるので、ブラウザで開いたときは OS の設定で配色が決まる。

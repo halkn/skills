@@ -79,7 +79,7 @@ claude.ai のアカウントでサインインした Claude Code では、claude
 
 | 名前 | 説明 |
 |------|------|
-| [building-html-svg-docs](skills/building-html-svg-docs/SKILL.md) | 日本語の HTML ページに SVG 図を埋め込んだ説明資料（構成図・責任分担図・ロードマップ・グラフなど）を、図にするものと形の判断から、ライト・ダークでの表示の確認、元資料との照合、Artifact での公開まで通して作る。表示の確認には Node.js と Playwright が要る |
+| [building-html-svg-docs](skills/building-html-svg-docs/SKILL.md) | 日本語の HTML ページに SVG 図を埋め込んだ説明資料（構成図・責任分担図・ロードマップ・グラフなど）を、図にするものと形の判断から、ライト・ダークでの表示の確認、元資料との照合、公開（Artifact か HTML ファイル）まで通して作る。表示の確認には Node.js と Playwright が要り、無ければ確認を飛ばしたことを伝える |
 | [dev-docs](skills/dev-docs/SKILL.md) | 人が読むリポジトリの文書（Azure DevOps Wiki・GitHub の設計書・ADR・Runbook・README）を、種類ごとの型と見出しの方針で書き、開発の図を Mermaid で入れ、文の推敲を内部で [yomiyasu](https://github.com/nanaism/yomiyasu) に任せる。yomiyasu は同梱せず、入っていなければ推敲を飛ばす |
 | [git-flow](skills/git-flow/SKILL.md) | ブランチ作成→コミット→push→PR作成→マージのGit作業手順（GitHub は gh、Azure DevOps は az repos）。それ以外のリモートではユーザーに確認する |
 | [handoff](skills/handoff/SKILL.md) | 作業を別のセッション・別のリポジトリ・issue・設計書に引き継ぐ文を書く。行き先を選び、今すぐ続けるセッションには貼り付ける引き継ぎ文を、後で着手する作業には実装計画として使える issue・設計書を書く。GitHub 以外やチャットでの本文作成にも対応 |
