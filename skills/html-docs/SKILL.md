@@ -6,15 +6,15 @@ description: 日本語の HTML ページに SVG の図を埋め込んだ説明�
 
 # HTML＋SVG資料の作成と検証
 
-読み手・色・表記の規則は、プロジェクト指示に従う。指示に色の規則がないときは、下の「既定配色」を案として示し、役割の割り当てをユーザーに確認する。
+読み手・色・表記の規則は、プロジェクト指示に従う。指示に色の規則がないときは、`assets/base.css`（下の「既定のスタイル」）を使う。
 
-何を図にするか、どの形にするか、図に何を書くかは、手順1で `references/figure-choice.md` を読んで決める。形の候補は `references/patterns-business.md`（事業の図）と `references/patterns-dev.md`（開発の図）にある。この skill の本文は、図を HTML に埋め込み、表示を検査し、元資料と照合して公開するところを扱う。
+資料の種類と節の並びは、手順1で `references/doc-structure.md` を読んで決める。何を図にするか、どの形にするか、図に何を書くかは、同じく手順1で `references/figure-choice.md` を読んで決める。形の候補は `references/patterns-business.md`（事業の図）と `references/patterns-dev.md`（開発の図）にある。この skill の本文は、図を HTML に埋め込み、表示を検査し、元資料と照合して公開するところを扱う。
 
 ## 手順
 
 ```text
-- [ ] 1. 内容を確定する（`references/figure-choice.md` を読み、図・表・文章のどれにするかと図の形を決める。図1枚につき主張文を1つ、「〜は〜である」と言い切る文で書き出す。図ごとに元資料（どのファイル・どの決定・どのデータか）も書き出す）
-- [ ] 2. HTMLを書く（下の骨組みに従う）
+- [ ] 1. 内容を確定する（`references/doc-structure.md` を読んで資料の型と節の並びを決め、`references/figure-choice.md` を読んで図・表・文章のどれにするかと図の形を決める。図1枚につき主張文を1つ、「〜は〜である」と言い切る文で書き出す。図ごとに元資料（どのファイル・どの決定・どのデータか）も書き出す）
+- [ ] 2. HTMLを書く（下の骨組みに従い、`assets/base.css` を `<style>` に埋め込む）
 - [ ] 3. `scripts/check.js` で表示を確認する
 - [ ] 4. 問題を直し、手順3に戻る。問題が0件になり、スクリーンショットでも崩れがなければ次へ
 - [ ] 5. 図の中身を元資料と照合する（下の「元資料との照合」に従う）。図を直したら手順3に戻る。食い違いが0件になれば次へ
@@ -25,9 +25,8 @@ description: 日本語の HTML ページに SVG の図を埋め込んだ説明�
 
 ## 説明の構成
 
-読み手が最初の1回で理解できるように、内容の並べ方を決める。出所は、Mayer のマルチメディア学習の原則（coherence・segmenting・pretraining・signaling・spatial contiguity）と、Garner & Alley の assertion-evidence 方式（主張文を図の要点にする点だけを取り入れる。見出しは名詞句にする。`figure-choice.md` の「基本の進め方」）。表と図の使い分けは HashiCorp デザインシステムの指針による。本文と図の役割分担は、この skill の整理である。
+資料全体の節の並べ方は `doc-structure.md` に従う。ここでは、節の中で図と本文をどう組み合わせるかを決める。出所は、Mayer のマルチメディア学習の原則（coherence・segmenting・pretraining・signaling・spatial contiguity）と、Garner & Alley の assertion-evidence 方式（主張文を図の要点にする点だけを取り入れる。見出しは名詞句にする。`figure-choice.md` の「基本の進め方」）。表と図の使い分けは HashiCorp デザインシステムの指針による。本文と図の役割分担は、この skill の整理である。
 
-- 冒頭に結論と全体の構成（何をどの順で示すか）を置く。
 - 節ごとに主張を1つにし、図は1節に1枚を基本にする。見出し・図のタイトル・主張文の書き方は `figure-choice.md` の「基本の進め方」と「どの図にも守ること」に従う。
 - 図には主張の根拠になる要素だけを入れる。装飾、使わない凡例の項目、意味のない線は入れない。
 - ラベルは対象の隣に直接書く。凡例との往復を読み手に強いない。
@@ -64,60 +63,23 @@ body { background: var(--bg); color: var(--fg); }
 - 要素の色は上の変数だけで指定し、テーマのブロックの中で個別の要素に色を当てない。
 - SVGの中でも同じ変数とクラスを使う。クラスの定義はページの `<style>` に置く。
 
-### 既定配色
+### 既定のスタイル
 
-色の規則がないときの案。値はデジタル庁デザインシステムの色（HTML版コードスニペットの `src/global.css`、MIT、2026-12-03 に参照）から取った。ダーク側は同システムに定義が無いため、同じ色相の別の階調から選んだ。ライト・ダークとも、文字は背景と4.5:1以上、線・枠線は3:1以上になることを計算で確かめてある。
+色の規則がないときは、`assets/base.css` を読み、その中身をページの `<style>` にそのまま埋め込む。外部の CSS ファイルとして読み込まないのは、Artifact でも1ファイルの HTML でも、ほかのファイル無しで開けるようにするためである。色・角丸・影・余白は Fluent 2（Microsoft、MIT）の値で、Teams・Azure DevOps・Office と同じ見た目になる。和文の文字組み（16px・行高1.75・ゴシック体）は、Fluent 2 の欧文向けの値（14px・行高約1.43）では詰まりすぎるので、デジタル庁デザインシステムの値にしている。ライト・ダークとも、文字は背景と4.5:1以上、線・枠線は3:1以上になることを計算で確かめてある。
 
-役割は、key（主たる対象・強調。1図に1か所）・ok（完了・正常）・warn（注意・未決）・err（問題・禁止）・無印（その他）の5つ。色だけで示さず、ラベルも付ける。変更の前後を描くときは、`figure-choice.md` の開発の図のルール（追加は緑、削除は赤の点線、変更は太線）に合わせ、追加に ok、削除に err を使う。上の構成に値を入れると次のとおりになる。
+色の役割は、key（主たる対象・強調。1図に1か所）・ok（完了・正常）・warn（注意・未決）・err（問題・禁止）・無印（その他）の5つ。色だけで示さず、ラベルも付ける。変更の前後を描くときは、`figure-choice.md` の開発の図のルール（追加は緑、削除は赤の点線、変更は太線）に合わせ、追加に ok、削除に err を使う。
 
-```css
-:root {
-  color-scheme: light;
-  --bg: #ffffff; --fg: #1a1a1a; --muted: #4d4d4d; --line: #767676; --surface: #f2f2f2;
-  --key: #0017c1; --key-bg: #e8f1fe;
-  --ok: #197a4b; --ok-bg: #e6f5ec;
-  --warn: #c74700; --warn-bg: #ffeee2;
-  --err: #ce0000; --err-bg: #fdeeee;
-  --link: #00118f; --visited: #8b008b; --focus: #000000;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #1a1a1a; --fg: #f2f2f2; --muted: #cccccc; --line: #949494; --surface: #333333;
-    --key: #9db7f9; --key-bg: #000071;
-    --ok: #71c598; --ok-bg: #08351f;
-    --warn: #ffa66d; --warn-bg: #6d2700;
-    --err: #ff9696; --err-bg: #850000;
-    --link: #9db7f9; --visited: #ff8eff; --focus: #ffffff;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #1a1a1a; --fg: #f2f2f2; --muted: #cccccc; --line: #949494; --surface: #333333;
-  --key: #9db7f9; --key-bg: #000071;
-  --ok: #71c598; --ok-bg: #08351f;
-  --warn: #ffa66d; --warn-bg: #6d2700;
-  --err: #ff9696; --err-bg: #850000;
-  --link: #9db7f9; --visited: #ff8eff; --focus: #ffffff;
-}
-body { background: var(--bg); color: var(--fg); font: 16px/1.75 "Noto Sans JP", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; letter-spacing: 0.02em; }
-h1 { font-size: 32px; line-height: 1.5; letter-spacing: 0.01em; }
-h2 { font-size: 24px; line-height: 1.5; }
-h3 { font-size: 20px; line-height: 1.5; }
-.fig-title { margin: 0 0 8px; font-weight: bold; }
-a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-a:visited { color: var(--visited); }
-:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px #ffd43d; border-radius: 4px; }
-.t { fill: currentColor; font-size: 18px; }
-.muted { fill: var(--muted); }
-.node { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
-.node-key { fill: var(--key-bg); stroke: var(--key); stroke-width: 2; }
-.node-ok { fill: var(--ok-bg); stroke: var(--ok); stroke-width: 2; }
-.node-warn { fill: var(--warn-bg); stroke: var(--warn); stroke-width: 2; }
-.node-err { fill: var(--err-bg); stroke: var(--err); stroke-width: 2; }
-.edge { stroke: var(--line); stroke-width: 2; fill: none; }
-.edge-key { stroke: var(--key); stroke-width: 2; fill: none; }
-```
+本文の部品は次の5つに限る。部品を増やすほど、読み手が見た目の違いの意味を覚えることになるためである。どの部品を `doc-structure.md` の型のどの節に使うかは、その型の節の一覧にある。
+
+| 部品 | クラス | 使う場面 |
+|---|---|---|
+| 冒頭の要点 | `.summary`（見出しは `.summary-title`） | 結論と、決めたいこと・伝えたいこと |
+| カード | `.cards` の中に `.card` | ユースケース・利用場面を並べる |
+| 表 | `.table-wrap` の中に `table` | 値を正確に読ませる比較、用語、対象にする・しない |
+| 注記 | `.note`・`.note-warn`・`.note-err`・`.note-ok`（種類は `.note-label` の文字でも書く） | 前提・注意・問題・お願い |
+| 状態のバッジ | `.badge`・`.badge-key`・`.badge-ok`・`.badge-warn`・`.badge-err` | 決定・検討中・未定、順調・注意・遅れ |
+
+本文は `<main>` の中に書き、作成日などは `<p class="meta">` に書く。
 
 ### 図
 
@@ -141,13 +103,13 @@ a:visited { color: var(--visited); }
 
 ### 文字・余白・コントラスト
 
-出所: デジタル庁デザインシステム（2026-12-03 に参照）。
+出所: 文字の大きさ・行高・書体はデジタル庁デザインシステム、余白は Fluent 2。
 
 - 本文は16px以上、行高は1.5以上にする（既定は16px・行高1.75・字間0.02em）。見出しは行高1.5にする。
 - SVG内の文字は、表示上14px未満にしない（check.js が検査する）。viewBox幅が960でSVGの `min-width` が760なら、18px以上にすれば満たす。viewBox幅や `min-width` を変えたら、14 × viewBox幅 ÷ `min-width` で下限を計算し直す。
-- 和文の書体はゴシック体にし、明朝体は使わない。`font-family` は上の既定配色のとおりにする。公開するページには、`<head>` に Google Fonts の Noto Sans JP（`https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap`）を読み込む。artifact は `fonts.googleapis.com` と `fonts.gstatic.com` からの読み込みを許可している。作業環境からは読み込めないことがあり、そのときスクリーンショットは代替フォントで描かれて字幅がずれうるので、はみ出しは余裕を持って確かめる。
+- 和文の書体はゴシック体にし、明朝体は使わない。`font-family` は `assets/base.css` のとおりにする（欧文は Segoe UI、和文は Noto Sans JP）。公開するページには、`<head>` に Google Fonts の Noto Sans JP（`https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap`）を読み込む。artifact は `fonts.googleapis.com` と `fonts.gstatic.com` からの読み込みを許可している。作業環境からは読み込めないことがあり、そのときスクリーンショットは代替フォントで描かれて字幅がずれうるので、はみ出しは余裕を持って確かめる。
 - リンクの下線は消さない。
-- 余白は8pxの倍数で決める。
+- 余白は `assets/base.css` の値（4・8・12・16・24・32・48px）から選ぶ。
 - 文字は背景と4.5:1以上、線・枠線は背景と3:1以上のコントラストにする。ライトとダークの両方で満たす。塗りだけの図形（棒グラフの棒など）は check.js が検査しないので、目視で確かめる。
 
 ### その他

@@ -2,7 +2,7 @@
 
 出所: figure-docs（u-ichi、MIT）の見本から、図の名前・形・使う場面を取り出した。SVG は含めない。ライセンスは `LICENSES/` を見る。
 
-使い方: 言いたいことの分類を `figure-choice.md` で決めてから、その節の表で形を選ぶ。形が決まったら、`SKILL.md` の既定配色のクラスで SVG を描く。目録にない形を選んでもよい。
+使い方: 言いたいことの分類を `figure-choice.md` で決めてから、その節の表で形を選ぶ。形が決まったら、`assets/base.css` のクラスで SVG を描く。目録にない形を選んでもよい。
 
 数値のある図の分類と名前は Financial Times Visual Vocabulary（MIT）に基づく。
 
