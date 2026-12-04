@@ -14,7 +14,7 @@ description: 人が読むリポジトリの文書（Azure DevOps Wiki や GitHub
 |---|---|
 | Claude Code・エージェントに実装を依頼する issue・設計書、別のセッションへの引き継ぎ | handoff |
 | PR の本文、commit message | git-flow |
-| 上司や事業部に見せる HTML・スライドの説明資料 | figure-docs など、その資料の skill |
+| 上司や事業部に見せる HTML・スライドの説明資料 | HTML なら html-docs、スライドならその資料の skill |
 | 「yomiyasu で推敲して」のような推敲だけの依頼 | yomiyasu |
 
 設計書の依頼が「人が読んで判断する文書」か「エージェントに渡す実装計画」か決まらないときは、読み手を1行で確かめる。答えを待つ間に、種類と置き場所の判定まで進めてよい。
