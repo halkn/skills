@@ -1,5 +1,5 @@
 ---
-name: building-html-svg-docs
+name: html-docs
 license: MIT
 description: 日本語の HTML ページに SVG の図を埋め込んだ説明資料（構成図・責任分担図・ロードマップ・グラフなど）を作る・直すときに使う。何を図にするかと図の形を決め、ライト・ダークでの表示を検査し、元資料と照合してから公開するか HTML ファイルで渡す。「この設計を図入りの HTML 資料にして」「上司や事業部に見せる説明ページを作って」「ロードマップを HTML にまとめて」「この HTML 資料の図を直して」と言われたときに使う。リポジトリに置く Markdown の設計書・ADR・Runbook・README（Mermaid の図を含む）、チャットや PR の返信に添える図、スライドや PowerPoint には使わない。
 ---
