@@ -13,6 +13,8 @@
 
 出典: <https://learn.microsoft.com/en-us/azure/devops/project/wiki/markdown-guidance>、<https://learn.microsoft.com/en-us/azure/devops/project/wiki/wiki-file-structure>
 
+この節の決まりのうち、Mermaid の書き方と図の種類、長い矢印・HTML タグ・Font Awesome、ファイル名と `.order` は `scripts/check_doc.py --platform ado` が検査する。
+
 - **Mermaid は ```` ```mermaid ```` で書く**：docs は `::: mermaid` 〜 `:::` の形も挙げるが、GitHub と同じコードブロックの形を使う。置き場所を移しても書き直さずに済み、エディタの表示も効く。書き直す節に `::: mermaid` があれば ```` ```mermaid ```` に直す。
 
 - **流れの図は `graph` で書く**：ADO の Mermaid は `flowchart` の構文を受け付けない（docs の制約）。`graph TD` / `graph LR` を使う。長い矢印（`---->`）、HTML タグ、Font Awesome も使わない。
