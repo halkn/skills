@@ -18,7 +18,7 @@
 3. 公開 API の契約（引数・戻り値・例外・前提条件）を定める doc コメント。
 4. コードで表せない制約を説明する issue・RFC・仕様書へのリンク。
 5. formatter に整形させない指示（`prettier-ignore`、`fmt: off` など）。
-6. ツールや実行時の処理が読むもの。コメントの形をしているが、消すと動きが変わる。例: shebang、uv のインラインメタデータ `# /// script`、`//go:build`、エンコーディングの宣言、`# pragma: no cover`、`# syntax=docker/dockerfile`、`# yaml-language-server: $schema`、Markdown の lint の除外（`<!-- rumdl-disable -->` など）、`checkJs` の下の JSDoc の型、`--help` に使われる docstring（argparse の `description=__doc__`、click・typer のコマンドの docstring）、doctest。
+6. ツールや実行時の処理が読むもの。コメントの形をしているが、消すと動きが変わる。例: shebang、uv のインラインメタデータ `# /// script`、`//go:build`、エンコーディングの宣言、`# syntax=docker/dockerfile`、`# yaml-language-server: $schema`、`checkJs` の下の JSDoc の型、`--help` に使われる docstring（argparse の `description=__doc__`、click・typer のコマンドの docstring）、doctest。lint・型検査・カバレッジの規則を外す指示（`# noqa`、`# pragma: no cover`、`<!-- rumdl-disable -->` など）はここに入れず、下の「lint・型検査の抑止」だけで判定する。
 
 ## 消すコメント
 
@@ -37,7 +37,7 @@
 
 ## lint・型検査の抑止
 
-`eslint-disable`、`@ts-ignore`、`@ts-expect-error`、`# noqa`、`# type: ignore`、`shellcheck disable`、`#[allow(...)]` などの抑止は、抑えている規則を調べる。
+`eslint-disable`、`@ts-ignore`、`@ts-expect-error`、`# noqa`、`# type: ignore`、`# pragma: no cover`、`shellcheck disable`、`#[allow(...)]`、Markdown の lint の除外（`<!-- rumdl-disable -->` など）などの抑止は、抑えている規則を調べる。
 
 - 規則が誤っているか、細かすぎるか、見た目だけの規則なら残す。
 - 規則が不具合・正しさ・安全を守るものなら、抑止は消さずに置き、抑止されていた識別子を「要再設計」に挙げる。抑止は、抑えていた問題を直すときに prune-comments が消す。先に消すと、直すまで lint・型検査が落ちる。
